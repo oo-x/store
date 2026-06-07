@@ -1,0 +1,9 @@
+import { defineConfig } from 'vite'
+import wind from '@tailwindcss/vite'
+
+export default defineConfig({
+	plugins: [
+		//
+		wind(),
+	],
+})
