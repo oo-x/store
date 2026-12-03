@@ -73,6 +73,11 @@
 		--t-fg: var(--color-danger-foreground);
 	}
 
+	.focus-ring {
+		border-color: var(--color-ring);
+		box-shadow: 0 0 0 1px var(--color-accent);
+	}
+
 	/* --- presentation --- */
 
 	.btn {

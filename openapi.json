@@ -1,0 +1,514 @@
+{
+	"openapi": "3.0.0",
+	"info": {
+		"title": "sukebei.nyaa.si",
+		"version": "0.0.1",
+		"description": "torrents"
+	},
+	"components": {
+		"schemas": {
+			"Item": {
+				"type": "object",
+				"required": ["id"],
+				"properties": {
+					"id": {
+						"type": "integer",
+						"description": "Item ID"
+					},
+					"title": {
+						"type": "string",
+						"description": "Name of torrent"
+					},
+					"status": {
+						"type": "integer",
+						"description": "Current status"
+					},
+					"seeders": {
+						"type": "integer",
+						"description": "Number of active seeders"
+					},
+					"leechers": {
+						"type": "integer",
+						"description": "Number of active leechers"
+					},
+					"added": {
+						"type": "string",
+						"format": "date",
+						"description": "Date when item was added"
+					},
+					"info": {
+						"type": "object",
+						"additionalProperties": true
+					}
+				},
+				"additionalProperties": true
+			},
+			"BulkRequest": {
+				"type": "object",
+				"required": ["items"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Item"
+						}
+					}
+				}
+			}
+		}
+	},
+	"paths": {
+		"/": {
+			"get": {
+				"summary": "Query Items",
+				"description": "Find items based on the search parameters",
+				"parameters": [
+					{
+						"name": "l",
+						"type": "integer",
+						"description": "Item limit"
+					},
+					{
+						"name": "cur",
+						"type": "integer",
+						"description": "Pagination cursor"
+					},
+					{
+						"name": "status",
+						"type": "integer",
+						"description": "Filter by status"
+					},
+					{
+						"name": "sd",
+						"type": "integer",
+						"description": "Seeders (for pagination)"
+					},
+					{
+						"name": "cid",
+						"type": "string",
+						"description": "Filter by CID"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"total": {
+											"type": "integer",
+											"description": "Total number of items"
+										},
+										"hasPrev": {
+											"type": "boolean",
+											"description": "Previous page available?"
+										},
+										"hasNext": {
+											"type": "boolean",
+											"description": "Next page available?"
+										},
+										"ids": {
+											"type": "array",
+											"items": {
+												"type": "integer"
+											},
+											"description": "Item IDs"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/list": {
+			"get": {
+				"summary": "List Items",
+				"description": "Fetch multiple items by their IDs.",
+				"parameters": [
+					{
+						"name": "ids",
+						"in": "query",
+						"description": "Comma-separated list of IDs",
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "id",
+						"in": "query",
+						"description": "Multiple id parameters can be provided",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Item"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"summary": "Bulk Insert Items",
+				"description": "Inserts multiple items. Duplicates are ignored",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BulkRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"errors": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"inserted": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"summary": "Bulk Update Items",
+				"description": "Updates multiple items based on the provided list.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BulkRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"errors": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"updated": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"summary": "Bulk Upsert Items",
+				"description": "Inserts or updates multiple items.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/BulkRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"errors": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"updated": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										"inserted": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/item/{id}": {
+			"parameters": [
+				{
+					"name": "id",
+					"in": "path",
+					"required": true,
+					"schema": {
+						"type": "string"
+					}
+				}
+			],
+			"get": {
+				"summary": "Get Item",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"item": {
+											"$ref": "#/components/schemas/Item"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Item not found"
+					}
+				}
+			},
+			"patch": {
+				"summary": "Update Item",
+				"description": "Partially update an item by ID.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"additionalProperties": true
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string",
+											"example": "ok"
+										},
+										"item": {
+											"$ref": "#/components/schemas/Item"
+										},
+										"updated": {
+											"type": "boolean"
+										}
+									}
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Item not found"
+					}
+				}
+			},
+			"delete": {
+				"summary": "Delete Item",
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"404": {
+						"description": "Item not found"
+					}
+				}
+			}
+		},
+		"/manage": {
+			"get": {
+				"summary": "Manage Torrents",
+				"description": "Get torrents that need to be managed",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string"
+										},
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/Item"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/refresh": {
+			"get": {
+				"summary": "Refresh Torrents",
+				"description": "Get IDs of torrents that need refreshing",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string"
+										},
+										"updated": {
+											"type": "integer",
+											"nullable": true
+										},
+										"ids": {
+											"type": "array",
+											"items": {
+												"type": "integer"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/clear": {
+			"get": {
+				"summary": "Clear Stale Torrents",
+				"description": "Get IDs of torrents that are stale",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"status": {
+											"type": "string"
+										},
+										"updated": {
+											"type": "integer",
+											"nullable": true
+										},
+										"ids": {
+											"type": "array",
+											"items": {
+												"type": "integer"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"summary": "Delete Stale Torrents",
+				"description": "Delete torrents that are stale",
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				}
+			}
+		}
+	}
+}
